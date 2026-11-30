@@ -1,0 +1,98 @@
+html, 
+body {
+    height: 100%;
+    margin: 0;
+}
+
+ 
+
+#menu {
+    background-image: url(img/storm-lighthouse.webp);
+    background-position: center;
+    background-size: cover;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    
+}
+
+#menu h1 {
+    margin: 0;
+    font-size: 64px;
+    transform: translateY(-90px);
+}
+
+.menuButton {
+    width: 230px;
+    padding: 12px 0;
+    background-color: rgba(255, 255, 255, 0.3);
+    color: black;
+    font-size: 20px;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-weight: bolder;
+    border: 0;
+    border-radius: 6px;
+    transition: transform 0.2s;
+}
+
+.menuButton:hover {
+    transform: scale(1.05);
+}
+
+#game {
+    display: none;
+    height: 100%;
+    position: relative;
+    background: url("img/level1.webp");
+    background-position: center top;
+    background-size: cover;
+}
+
+#enemy {
+    position: absolute;
+    left: 30%;
+    top: 40%;
+}
+
+.imgPlayer {
+    width: 180px;
+}
+.imgCrab {
+    width: 300px;
+}
+
+#playerGame {
+    position: absolute;
+    left: 60%;
+    bottom: 0;
+}
+
+.crabHealth,
+.playerHealth {
+    height: 14px;
+    background-color: red;
+    border-radius: 5px;
+    margin: auto 4px;
+}
+
+.crabHealth {
+    width: 100px;
+}
+
+.playerHealth {
+    width: 150px;
+}
+
+#exitGame {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+}
+
+
+
+
+
