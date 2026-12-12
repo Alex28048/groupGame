@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>МАЯК</title>
+    <script defer src="observer.js"></script>
     <script defer src="file.js"></script>
+    <script defer src="playerMoves.js"></script>
+
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,12 +21,14 @@
         <button id="exitGame" class="menuButton">Зберегти й вийти</button>
         <div id="enemy">
             <div class="crabHealth"></div>
-            <img class="imgCrab" src="img/crab.gif">
+            <img class="imgCrab" src="./crab.gif">
         </div>
 
         <div id="playerGame">
             <div class="playerHealth"></div>
-            <img class="imgPlayer" src="img/player.png">
+            <img id="stand" class="imgPlayer" src="./player_stand.svg">
+            <img id="attack" class="imgPlayer" src="./player_attack.svg">
+            <img id="defend" class="imgPlayer" src="./player_defend.svg">
         </div>
     </section>
 </body>
