@@ -50,3 +50,11 @@ let saveGame = new Observer();
 // По нажатию "Вернуться в игру" file.js  вызывает returnGame(broadcast)
 // Макс через returnGame.subscribe подписывает функцию которая снова запускает таймер атак врага
 let returnGame = new Observer();
+
+// Макс вызывает enemyDefeated.broadcast(), когда здоровье врага упало до нуля.
+// Паша в level.js через enemyDefeated.subscribe решает, открыть следующий уровень или завершить игру.
+let enemyDefeated = new Observer();
+
+// Паша в level.js вызывает gameWon.broadcast(), когда побеждён паук на последнем уровне.
+// Саша в file.js через gameWon.subscribe показывает экран победы.
+let gameWon = new Observer();

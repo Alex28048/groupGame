@@ -1,60 +1,81 @@
 "use strict"
 
-// Кнопка "Почати нру"
+// Кнопка "Почати гру"
 let start = document.getElementById("start");
-// Получаем стартовый экран с меню
+// Стартовий екран з меню
 let menu = document.getElementById("menu");
-// получаем игровое поле для ее отображения и скрытия 
+// Ігрове поле
 let game = document.getElementById("game");
 
-// по клику скрываем меню и показываем игровое поле
-// Сообщаем  level.js что пора загрузить первый уровень
-// Паша подписывает свою функцию открытия уровня на объект gameStarted
-start.addEventListener("click", function() {
+// Меню в CSS має display: flex, тому повертаємо саме flex, а не block
+function showMenu() {
+    game.style.display = "none";
+    menu.style.display = "flex";
+}
+
+function showGame() {
     menu.style.display = "none";
     game.style.display = "block";
-    gameStarted.broadcast();
-})
+}
 
-// Кнопка "Сохранить и выйти"
+// По кліку ховаємо меню, показуємо поле і повідомляємо level.js,
+// що пора завантажити перший рівень
+start.addEventListener("click", function () {
+    showGame();
+    gameStarted.broadcast();
+});
+
+// Кнопка "Зберегти й вийти"
 let save = document.getElementById("exitGame");
-// Кнопка "Вернуться в игру"
+// Кнопка "Повернутися до гри"
 let resume = document.getElementById("resume");
 
-//  Создаем пустую переменную здесь чтобы впоследствии к ней могли обратится 2 кнопки
-// "Cохранить и выйти" и "Вернуться в игру"
+// Тут лежить збереження (рівень, здоров'я гравця і ворога)
 let saveDate;
 
-save.addEventListener("click", function() {
-// Пустой объект для данных, которые запишут функции из level.js и battle.js
-// level.js запишет на каком уровне игрок а battle.js сколько здоровья осталось у игрока и врага
-   saveDate = {};
-// Вызываем подписанные функции из level.js и battle.js запрашиваем данные о текущем уровне и здоровье игрока и врага
-    saveGame.broadcast(saveDate);
-})
+save.addEventListener("click", function () {
+    saveDate = {};
+    saveGame.broadcast(saveDate);   // level.js і battle.js дописують свої дані
+    showMenu();                     // виходимо в меню
+});
 
-// При нажатии "Вернуться в игру" передаем подписанным функциям то что сохранили 
-// Здоровье игрока, здоровье вранга и уровень игры
-resume.addEventListener("click", function() {
+resume.addEventListener("click", function () {
+    if (!saveDate) return;          // збереження ще немає
+    showGame();
     returnGame.broadcast(saveDate);
-})
+});
 
-// Сюда подписывается функция атаки - Макс
-// attack.subscribe(имя функции атаки)
+// Клік по ворогу = атака (слухає battle.js)
 let enemy = document.querySelector("#enemy img");
-enemy.addEventListener("click", function(){
+enemy.addEventListener("click", function () {
     attack.broadcast();
-})
+});
 
-// Сюда подписываетсяфункция защиты - Макс
-//shield.subscribe(имя функции зыщиты)
-document.addEventListener("keydown", function(event) {
-    if(event.key === " ") {
-        event.preventDefault();
-        shield.broadcast();
+// Щит: пробіл натиснуто — true, відпущено — false
+document.addEventListener("keydown", function (event) {
+    if (event.code === "Space") {
+        event.preventDefault();             // не прокручуємо сторінку
+        if (!event.repeat) shield.broadcast(true);
     }
-})
+});
 
+document.addEventListener("keyup", function (event) {
+    if (event.code === "Space") {
+        event.preventDefault();             // щоб пробіл не "клікав" по кнопці у фокусі
+        shield.broadcast(false);
+    }
+});
 
+// Гравець програв: стираємо збереження і повертаємо в меню
+gameLost.subscribe(function () {
+    saveDate = undefined;
+    alert("Ти програв!");
+    showMenu();
+});
 
-
+// Гравець переміг павука: те саме
+gameWon.subscribe(function () {
+    saveDate = undefined;
+    alert("Перемога!");
+    showMenu();
+});
