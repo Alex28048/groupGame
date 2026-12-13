@@ -1,47 +1,68 @@
 "use strict"
 
 let start = document.getElementById("start");
-let menuGame = document.getElementById("menu");
-let levelOne = document.getElementById("game");
+let menu = document.getElementById("menu");
+let game = document.getElementById("game");
 
-start.addEventListener("click", function() {
-    menuGame.style.display = "none";
-    levelOne.style.display = "block";
-    startCrabAttacks();
-});
-
-
-function gameOver() {
-    stopCrabAttacks();
-    gameLost.broadcast();   // твій Observer для поразки
+function showMenu() {
+    game.style.display = "none";
+    menu.style.display = "flex";
 }
 
-document.getElementById('exitGame').addEventListener('click', function () {
-    stopCrabAttacks();
-    levelOne.style.display = "none";
-    menuGame.style.display = "flex";
+function showGame() {
+    menu.style.display = "none";
+    game.style.display = "block";
+}
+
+start.addEventListener("click", function () {
+    showGame();
+    gameStarted.broadcast();
 });
 
+let save = document.getElementById("exitGame");
+let resume = document.getElementById("resume");
 
+let saveDate;
 
-function gameOver() {
-    stopCrabAttacks();
-    gameLost.broadcast();
-}
+save.addEventListener("click", function () {
+    saveDate = {};
+    saveGame.broadcast(saveDate);   
+    showMenu();                     
+});
+
+resume.addEventListener("click", function () {
+    if (!saveDate) return;          
+    showGame();
+    returnGame.broadcast(saveDate);
+});
+
+let enemy = document.querySelector("#enemy img");
+enemy.addEventListener("click", function () {
+    attack.broadcast();
+});
+
+document.addEventListener("keydown", function (event) {
+    if (event.code === "Space") {
+        event.preventDefault();             
+        if (!event.repeat) shield.broadcast(true);
+    }
+});
+
+document.addEventListener("keyup", function (event) {
+    if (event.code === "Space") {
+        event.preventDefault();             
+        shield.broadcast(false);
+    }
+});
 
 gameLost.subscribe(function () {
-    gameScreen.style.display = 'none';
-    menuScreen.style.display = 'flex';
-
-    state.crabHp = 100;
-    state.playerHp = 100;
-    updateCrabHealth();
-    updatePlayerHealth();
-    enemy.style.display = 'block';
+    saveDate = undefined;
+    alert("Ти програв!");
+    showMenu();
 });
 
-start.addEventListener("click", function() {
-    menuGame.style.display = "none";
-    levelOne.style.display = "block";
-    startCrabAttacks();
+gameWon.subscribe(function () {
+    saveDate = undefined;
+    alert("Перемога!");
+    showMenu();
 });
