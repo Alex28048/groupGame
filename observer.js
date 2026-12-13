@@ -40,3 +40,13 @@ let gameStarted = new Observer();
 // battle.js  сообщает о поражении через  broadcast
 // file.js  подписывает функцию экрана проигрыша
 let gameLost = new Observer();
+
+// Игрок нажал "Сохранить и выйти"
+// Через saveGame.subscribe level.js  записывает на каком уровне игрок
+// battle.js через  saveGame.subscribe записывает текущее здоровье игрока и врага
+// subsdcribe  заранее подписывает функцию а записывает данные при клике(вызов broadcast)
+let saveGame = new Observer();
+
+// По нажатию "Вернуться в игру" file.js  вызывает returnGame(broadcast)
+// Макс через returnGame.subscribe подписывает функцию которая снова запускает таймер атак врага
+let returnGame = new Observer();
