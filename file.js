@@ -7,6 +7,8 @@ let menu = document.getElementById("menu");
 // Ігрове поле
 let game = document.getElementById("game");
 
+let victory = document.getElementById("victory");
+
 // Меню в CSS має display: flex, тому повертаємо саме flex, а не block
 function showMenu() {
     game.style.display = "none";
@@ -30,18 +32,35 @@ let save = document.getElementById("exitGame");
 // Кнопка "Повернутися до гри"
 let resume = document.getElementById("resume");
 
-// Тут лежить збереження (рівень, здоров'я гравця і ворога)
 let saveDate;
 
 save.addEventListener("click", function () {
-    saveDate = {};
-    saveGame.broadcast(saveDate);   // level.js і battle.js дописують свої дані
-    showMenu();                     // виходимо в меню
+    let saveDate = {};
+// level.js і battle.js дописують свої дані
+    saveGame.broadcast(saveDate);
+    //Зберігаємо зібрані дані в localStoreage за допомогою масива
+    let saveKeys = Object.keys(saveDate);
+    for(let i = 0; i < saveKeys.length; i += 1) {
+        let key = saveKeys[i];
+        localStorage.setItem(key, saveDate[key]);
+    }
+// виходимо в меню
+    showMenu();                     
 });
 
 resume.addEventListener("click", function () {
-    if (!saveDate) return;          // збереження ще немає
+    let saveDate = {};
+    for(let i = 0; i < localStorage.length; i += 1) {
+        let key = localStorage.key(i);
+    
+        let resumeData = localStorage.getItem(key);
+        saveDate[key] = resumeData;
+    }
+    console.log(saveDate);
+    // збереження ще немає 
+    if (!saveDate) return;          
     showGame();
+    console.log(saveDate);
     returnGame.broadcast(saveDate);
 });
 
@@ -75,7 +94,12 @@ gameLost.subscribe(function () {
 
 // Гравець переміг павука: те саме
 gameWon.subscribe(function () {
+    console.log("Перемога");
     saveDate = undefined;
-    alert("Перемога!");
+    victory.style.display = "block";
+    setTimeout(function() {
+    victory.style.display = "none";
     showMenu();
+    }, 3000);
+    
 });
