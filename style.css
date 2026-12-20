@@ -92,6 +92,20 @@ body {
     left: 20px;
 }
 
+#victory {
+    display: none;
+    color: silver;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-weight: bold;
+    font-size: 100px;
+
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 100;
+}
+
 
 
 
