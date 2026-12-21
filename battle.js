@@ -7,18 +7,15 @@ const defendImg = document.getElementById('defend');
 
 const enemyHealthBar  = document.querySelector('.crabHealth');
 const playerHealthBar = document.querySelector('.playerHealth');
+const enemyBox = document.getElementById('enemy');
 
 
 const playerDamage = 10;       
 const attackAnimTime = 500;    
 
-const state = {
-    playerHp: 100,
-    enemyHp: 100,
-    enemyMaxHp: 100,
-    enemyDamage: 15,
-    enemyAttackInterval: 2500
-};
+let playerHp = 100;
+let enemyHp = 100;
+let currentLevel
 
 let attacking = false;   
 let shielding = false;   
@@ -31,25 +28,29 @@ function showPose() {
     attackImg.style.display = 'none';
     defendImg.style.display = 'none';
 
-    if (attacking)      attackImg.style.display = 'block';
-    else if (shielding) defendImg.style.display = 'block';
-    else                standImg.style.display  = 'block';
+   if (attacking) {
+        attackImg.style.display = 'block';
+    } else if (shielding) {
+        defendImg.style.display = 'block';
+    } else {
+        standImg.style.display = 'block';
+    }
 }
 
 function updateEnemyHealth() {
-    enemyHealthBar.style.width = (state.enemyHp / state.enemyMaxHp * 100) + '%';
+    enemyHealthBar.style.width = (enemyHp / currentLevel.enemyMaxHealth * 100) + '%';
 }
 
 function updatePlayerHealth() {
-    playerHealthBar.style.width = (state.playerHp * 1.5) + 'px'; 
+    playerHealthBar.style.width = (playerHp * 1.5) + 'px'; 
 }
 
 attack.subscribe(function () {
     if (attacking) return;               
-    if (state.enemyHp === 0 || state.playerHp === 0) return;
+    if (enemyHp === 0 || playerHp === 0) return;
 
     attacking = true;
-    state.enemyHp = Math.max(0, state.enemyHp - playerDamage);
+    enemyHp = Math.max(0, enemyHp - playerDamage);
     updateEnemyHealth();
     showPose();
 
@@ -58,8 +59,8 @@ attack.subscribe(function () {
         showPose();
     }, attackAnimTime);
 
-    if (state.enemyHp === 0) {
-        stopEnemyAttacks();
+    if (enemyHp === 0) {
+        clearInterval(enemyTimer);
         enemyDefeated.broadcast();   
     }
 });
@@ -74,73 +75,56 @@ shield.subscribe(function (isUp) {
 function enemyAttack() {
     if (shielding) return;  
 
-    state.playerHp = Math.max(0, state.playerHp - state.enemyDamage);
+    playerHp = Math.max(0, playerHp - currentLevel.enemyDamage);
     updatePlayerHealth();
 
-    if (state.playerHp === 0) {
-        gameOver();
+    if (playerHp === 0) {
+        clearInterval(enemyTimer);
+        gameLost.broadcast();
     }
 }
 
-function startEnemyAttacks() {
-    stopEnemyAttacks();      
-    enemyTimer = setInterval(enemyAttack, state.enemyAttackInterval);
-}
+function startFight() {
+    attacking = false;
+    shielding = false;
+ 
+    updateEnemyHealth();
+    updatePlayerHealth();
+    showPose();
+ 
+    clearInterval(enemyTimer);   
+    enemyTimer = setInterval(enemyAttack, currentLevel.attackInterval);
+    const time = currentLevel.attackInterval;
 
-function stopEnemyAttacks() {
-    clearInterval(enemyTimer);
-    enemyTimer = null;
-}
-
-function gameOver() {
-    stopEnemyAttacks();
-    gameLost.broadcast();    
-}
-
-function applyLevelStats(level) {
-    state.enemyMaxHp = level.enemyMaxHealth;
-    state.enemyDamage = level.enemyDamage;
-    state.enemyAttackInterval = level.attackInterval;
+    enemyBox.style.animation = 'none';
+    enemyBox.offsetWidth;
+    enemyBox.style.animation = `approach ${time}ms linear ${time / 2}ms infinite`;
 }
 
 
 levelStarted.subscribe(function (level) {
     if (level === levels[0]) {
-        state.playerHp = 100;
+        playerHp = 100;
     }
 
-    applyLevelStats(level);
-    state.enemyHp = state.enemyMaxHp;
-
-    attacking = false;
-    shielding = false;
-
-    updateEnemyHealth();
-    updatePlayerHealth();
-    showPose();
-    startEnemyAttacks();
+   currentLevel = level;
+    enemyHp = level.enemyMaxHealth;
+    startFight();
 });
 
 
 
 saveGame.subscribe(function (saveDate) {
-    saveDate.playerHp = state.playerHp;
-    saveDate.enemyHp = state.enemyHp;
-    stopEnemyAttacks();      
+    saveDate.playerHp = playerHp;
+    saveDate.enemyHp = enemyHp;
+    clearInterval(enemyTimer);     
 });
 
 returnGame.subscribe(function (saveDate) {
     if (!saveDate || !levels[saveDate.levelIndex]) return;
-
-    applyLevelStats(levels[saveDate.levelIndex]);
-    state.playerHp = saveDate.playerHp;
-    state.enemyHp = saveDate.enemyHp;
-
-    attacking = false;
-    shielding = false;
-
-    updateEnemyHealth();
-    updatePlayerHealth();
-    showPose();
-    startEnemyAttacks();
+ 
+    currentLevel = levels[saveDate.levelIndex];
+    playerHp = Number(saveDate.playerHp);
+    enemyHp = Number(saveDate.enemyHp);
+    startFight();
 });
