@@ -60,9 +60,12 @@ body {
 .imgPlayer {
     width: 180px;
 }
-.imgCrab {
-    width: 300px;
+
+.imgCrab { 
+    width: 300px; 
 }
+
+
 
 #playerGame {
     position: absolute;
@@ -79,7 +82,7 @@ body {
 }
 
 .crabHealth {
-    width: 100px;
+    width: 100%;
 }
 
 .playerHealth {
@@ -106,7 +109,25 @@ body {
     z-index: 100;
 }
 
+#loose {
+    display: none;
+    color:red;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-weight: bold;
+    font-size: 100px;
+
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 100;
+}
 
 
-
-
+@keyframes approach {
+    0%   { left: 30%; top: 40%; }   
+    6%   { left: 30%; top: 40%; }
+    44%  { left: 42%; top: 55%; }   
+    56%  { left: 42%; top: 55%; }   
+    100% { left: 30%; top: 40%; }  
+}
