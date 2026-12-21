@@ -60,9 +60,12 @@ body {
 .imgPlayer {
     width: 180px;
 }
-.imgCrab {
-    width: 300px;
+
+.imgCrab { 
+    width: 300px; 
 }
+
+
 
 #playerGame {
     position: absolute;
@@ -79,7 +82,7 @@ body {
 }
 
 .crabHealth {
-    width: 100px;
+    width: 100%;
 }
 
 .playerHealth {
@@ -107,6 +110,10 @@ body {
 }
 
 
-
-
-
+@keyframes approach {
+    0%   { left: 30%; top: 40%; }   
+    6%   { left: 30%; top: 40%; }
+    44%  { left: 42%; top: 55%; }   
+    56%  { left: 42%; top: 55%; }   
+    100% { left: 30%; top: 40%; }  
+}
