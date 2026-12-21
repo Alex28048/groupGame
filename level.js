@@ -11,17 +11,17 @@ const levels = [
         attackInterval: 2500
     },
     {
-        name: "Пещера",
-        enemyName: "Летучая мышь",
+        name: "Печера",
+        enemyName: "Кажан",
         enemyImg: "img/bat.gif",
-        background: "img/cave.png",
+        background: "img/cave.webp",
         enemyMaxHealth: 150,
         enemyDamage: 20,
         attackInterval: 2000
     },
     {
         name: "Маяк",
-        enemyName: "Паук",
+        enemyName: "Павук",
         enemyImg: "img/spider.gif",
         background: "img/storm-lighthouse.webp",
         enemyMaxHealth: 200,
@@ -33,17 +33,17 @@ const levels = [
 const gameContainer = document.getElementById("game");
 const enemyImage = document.querySelector("#enemy img");
 
-// Запоминаем, какой уровень открыт. 0 — берег, 1 — пещера, 2 — маяк.
+// Запам'ятовуємо, який рівень відкрито: 0 — берег, 1 — печера, 2 — маяк.
 let currentLevelIndex = 0;
 
-// Показываем фон уровня и картинку врага.
+// Показуємо фон рівня та картинку ворога.
 function showLevel(level) {
     gameContainer.style.backgroundImage = `url("${level.background}")`;
     enemyImage.src = level.enemyImg;
     enemyImage.alt = level.enemyName;
 }
 
-// Открываем уровень и передаём Максу данные врага для нового боя.
+// Відкриваємо рівень і передаємо бою дані ворога для нового раунду.
 function loadLevel(index) {
     currentLevelIndex = index;
     const level = levels[index];
@@ -52,16 +52,16 @@ function loadLevel(index) {
     levelStarted.broadcast(level);
 }
 
-// Саша сообщает, что игрок нажал «Почати гру». Открываем берег.
+// Саша повідомляє, що гравець натиснув «Почати гру» — відкриваємо берег.
 gameStarted.subscribe(function () {
     loadLevel(0);
 });
 
-// Макс сообщает, что враг побеждён. Переходим дальше.
+// Макс повідомляє, що ворога переможено — переходимо далі.
 enemyDefeated.subscribe(function () {
     const nextLevelIndex = currentLevelIndex + 1;
 
-    // Если победили врага на последнем уровне, сообщаем о победе в игре.
+    // Якщо перемогли ворога на останньому рівні, сповіщаємо про перемогу в грі.
     if (nextLevelIndex === levels.length) {
         gameWon.broadcast();
         return;
@@ -70,19 +70,20 @@ enemyDefeated.subscribe(function () {
     loadLevel(nextLevelIndex);
 });
 
-// При нажатии «Зберегти й вийти» записываем в общий объект,
-// на каком уровне остановился игрок.
+// При натисканні «Зберегти й вийти» записуємо у спільний об'єкт поточний індекс рівня.
 saveGame.subscribe(function (saveDate) {
     saveDate.levelIndex = currentLevelIndex;
 });
 
-// При нажатии «Повернутися до гри» снова показываем сохранённый уровень.
-// У игрока и врага остаётся то здоровье, с которым они вышли из боя.
+// При натисканні «Повернутися до гри» відновлюємо збережений рівень як число.
+// Здоров'я гравця та ворога залишається таким, з яким вийшли з бою.
 returnGame.subscribe(function (saveDate) {
-    if (!saveDate || !levels[saveDate.levelIndex]) {
+    const restoredIndex = Number(saveDate && saveDate.levelIndex);
+
+    if (!saveDate || Number.isNaN(restoredIndex) || !levels[restoredIndex]) {
         return;
     }
 
-    currentLevelIndex = saveDate.levelIndex;
+    currentLevelIndex = restoredIndex;
     showLevel(levels[currentLevelIndex]);
 });
