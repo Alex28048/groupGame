@@ -9,6 +9,8 @@ let game = document.getElementById("game");
 
 let victory = document.getElementById("victory");
 
+let loose = document.getElementById("loose");
+
 // Меню в CSS має display: flex, тому повертаємо саме flex, а не block
 function showMenu() {
     game.style.display = "none";
@@ -88,8 +90,12 @@ document.addEventListener("keyup", function (event) {
 // Гравець програв: стираємо збереження і повертаємо в меню
 gameLost.subscribe(function () {
     saveDate = undefined;
-    alert("Ти програв!");
+    loose.style.display = "block";
+    setTimeout(function() {
+    loose.style.display = "none";
     showMenu();
+    }, 3000);
+    
 });
 
 // Гравець переміг павука: те саме
