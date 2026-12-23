@@ -14,7 +14,7 @@ const levels = [
         name: "Печера",
         enemyName: "Кажан",
         enemyImg: "img/bat.gif",
-        background: "img/cave.webp",
+        background: "img/cave.png",
         enemyMaxHealth: 150,
         enemyDamage: 20,
         attackInterval: 2000
@@ -29,6 +29,7 @@ const levels = [
         attackInterval: 1500
     }
 ];
+
 
 const gameContainer = document.getElementById("game");
 const enemyImage = document.querySelector("#enemy img");
